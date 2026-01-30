@@ -1,0 +1,226 @@
+{
+    "info": {
+        "_postman_id": "billefer-collection",
+        "name": "BilleFer API",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "item": [
+        {
+            "name": "1. Registro Cliente",
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"documento\": \"1001\",\n    \"nombres\": \"Fernando C\",\n    \"email\": \"fernando@email.com\",\n    \"celular\": \"3001234567\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{url}}/clients/register",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "clients",
+                        "register"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "2. Login",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.environment.set(\"token\", jsonData.data.access_token);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"email\": \"fernando@email.com\",\n    \"password\": \"1001\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{url}}/auth/login",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "auth",
+                        "login"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "3. Recargar Billetera",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"documento\": \"1001\",\n    \"celular\": \"3001234567\",\n    \"valor\": 50000\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{url}}/wallet/recharge",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "recharge"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "4. Consultar Saldo",
+            "request": {
+                "method": "GET",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "url": {
+                    "raw": "{{url}}/wallet/balance?documento=1001&celular=3001234567",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "balance"
+                    ],
+                    "query": [
+                        {
+                            "key": "documento",
+                            "value": "1001"
+                        },
+                        {
+                            "key": "celular",
+                            "value": "3001234567"
+                        }
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "5. Solicitar Pago (OTP)",
+            "event": [
+                {
+                    "listen": "test",
+                    "script": {
+                        "exec": [
+                            "var jsonData = pm.response.json();",
+                            "pm.environment.set(\"sessionId\", jsonData.data.sessionId);"
+                        ],
+                        "type": "text/javascript"
+                    }
+                }
+            ],
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"documento\": \"1001\",\n    \"celular\": \"3001234567\",\n    \"valor\": 10000\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{url}}/wallet/request-payment",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "request-payment"
+                    ]
+                }
+            },
+            "response": []
+        },
+        {
+            "name": "6. Confirmar Pago",
+            "request": {
+                "method": "POST",
+                "header": [
+                    {
+                        "key": "Authorization",
+                        "value": "Bearer {{token}}",
+                        "type": "text"
+                    }
+                ],
+                "body": {
+                    "mode": "raw",
+                    "raw": "{\n    \"sessionId\": \"{{sessionId}}\",\n    \"token\": \"123456\"\n}",
+                    "options": {
+                        "raw": {
+                            "language": "json"
+                        }
+                    }
+                },
+                "url": {
+                    "raw": "{{url}}/wallet/confirm-payment",
+                    "host": [
+                        "{{url}}"
+                    ],
+                    "path": [
+                        "wallet",
+                        "confirm-payment"
+                    ]
+                }
+            },
+            "response": []
+        }
+    ],
+    "variable": [
+        {
+            "key": "url",
+            "value": "http://localhost:3005/api"
+        }
+    ]
+}
